@@ -10,17 +10,18 @@
                                                                     ;  Draws are impossible in Troyka's Breakthrough.
 (defconstant _gamestate_byte_size 65)                               ;  Internally, Lisp treats a gamestate like 65 bytes.
 (defconstant _move_byte_size 2)                                     ;  A move is two bytes.
-(defconstant _off_to_move 64)                                       ;  Offset into the packed bytes of the side-to-move.
+(defconstant _off_to_move 64)                                       ;  Byte offset of the side-to-move.
 
 (defconstant _max_num_targets 3)                                    ;  A (tight) upper bound on how many distinct destinations (not distinct moves)
                                                                     ;  may be available to a player from a single index.
-(defconstant _max_moves 48)                                         ;  A (tight) upper bound on how many moves are available to a team in a single turn.
+(defconstant _max_moves 48)                                         ;  A safe upper bound on how many moves are available to a team in a single turn.
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;  Typedefs
 
 (deftype gamestate-bytes ()
-  '(simple-array (unsigned-byte 8) (65)))
+  '(simple-array (unsigned-byte 8) (65))
+)
 
 (defun initial-state-bytes ()                                       ;  B B B B B B B B
   (let ((bytes (make-array _gamestate_byte_size                     ;  B B B B B B B B
@@ -29,14 +30,17 @@
     (fill bytes _white :start 0 :end 16)                            ;  . . . . . . . .
     (fill bytes _black :start 48 :end 64)                           ;  . . . . . . . .
     (setf (aref bytes _off_to_move) _white_to_move)                 ;  W W W W W W W W
-    bytes))                                                         ;  W W W W W W W W
+    bytes)                                                          ;  W W W W W W W W
+)
 
-(defstruct gamestate
-  (bytes (initial-state-bytes) :type gamestate-bytes))
+(defstruct (gamestate (:copier nil))
+  (bytes (initial-state-bytes) :type gamestate-bytes)
+)
 
 (defstruct (move (:constructor new-move))
   (from _none :type (integer 0 64))
-  (to   _none :type (integer 0 64)))
+  (to   _none :type (integer 0 64))
+)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;  Cloning
@@ -48,7 +52,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;  Turn
 
-;  Return a character indicating which team is now to move.
+;  Return an integer indicating which team is now to move.
 (defun now-to-move (gs) (declare (type gamestate gs))
   (aref (gamestate-bytes gs) _off_to_move)
 )
@@ -62,8 +66,7 @@
 ;  Piece identities
 
 (defun valid-index-p (index) (declare (type integer index))
-  (and (integerp index)
-       (<= 0 index)
+  (and (<= 0 index)
        (< index _none)
   )
 )
@@ -95,23 +98,17 @@
 
 ;  Are pieces at i and at j on the same team?
 ;  Or are the pieces at i and j on allied teams?
-(defun same-side (gs i j) (declare (type gamestate gs) (type integer i) (type integer j))
-  (and (< i _none)
-       (< j _none)
-       (or (and (is-white gs i) (is-white gs j))
-           (and (is-black gs i) (is-black gs j))
-       )
+(defun same-side (gs i j) (declare (type gamestate gs) (type integer i j))
+  (or (and (is-white gs i) (is-white gs j))
+      (and (is-black gs i) (is-black gs j))
   )
 )
 
 ;  Are pieces at i and at j on different teams?
 ;  (Note that this is not the same as one index being empty.)
-(defun opposed (gs i j) (declare (type gamestate gs) (type integer i) (type integer j))
-  (and (< i _none)
-       (< j _none)
-       (or (and (is-white gs i) (is-black gs j))
-           (and (is-black gs i) (is-white gs j))
-       )
+(defun opposed (gs i j) (declare (type gamestate gs) (type integer i j))
+  (or (and (is-white gs i) (is-black gs j))
+      (and (is-black gs i) (is-white gs j))
   )
 )
 
@@ -135,6 +132,9 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;  Move making
 
+;  Apply a previously validated legal move to a nonterminal game state.
+;  Mutate the given game state and return it.
+;  No legality checks are performed.
 (defun make-move (gs mv) (declare (type gamestate gs) (type move mv))
   (let ((from (move-from mv))
         (to   (move-to mv))
@@ -154,13 +154,14 @@
 (defun col (index) (declare (type integer index))
   (if (valid-index-p index)
       (logand index 7)                                              ;  i & 7 == i % 8 because 8 is a power of 2.
+  )
 )
 
 ;  Compute the ROW in which given index is included.
-(defun row (index)
+(defun row (index) (declare (type integer index))
   (if (valid-index-p index)
-      (ash index -3)                                                ;
-      _none)
+      (ash index -3)                                                ;  Binary shift right by 3 bits.
+      _none)                                                        ;  (Floor division by 8).
 )
 
 ;  Return the index UP from the given index.
