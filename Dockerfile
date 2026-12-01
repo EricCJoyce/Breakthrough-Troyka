@@ -73,12 +73,16 @@ RUN source ${EMSDK_PATH}/emsdk_env.sh \
 #  Verify that cross-compilation metadata exists.
 RUN test -n "$(find ${ECL_WASM} -name target-info.lsp -print -quit)"
 
-#  Install our reusable compilation scripts.
-COPY compile.lsp /opt/toolchain/compile.lsp
-COPY build.sh /usr/local/bin/build-wasm
-
-RUN chmod +x /usr/local/bin/build-wasm
+#  Automatically initialize the compilation environment.
+RUN printf '%s\n' \
+	'#!/bin/bash' \
+	'set -e' \
+	'source /opt/emsdk/emsdk_env.sh' \
+	'exec "$@"' \
+	> /usr/local/bin/toolchain \
+	&& chmod +x /usr/local/bin/toolchain
 
 WORKDIR /workspace
 
-ENTRYPOINT ["/usr/local/bin/build-wasm"]
+ENTRYPOINT ["/usr/local/bin/toolchain"]
+CMD ["/bin/bash"]
