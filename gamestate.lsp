@@ -154,7 +154,7 @@
 (defun col (index) (declare (type integer index))
   (if (valid-index-p index)
       (logand index 7)                                              ;  i & 7 == i % 8 because 8 is a power of 2.
-  )
+      _none)
 )
 
 ;  Compute the ROW in which given index is included.
