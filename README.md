@@ -25,6 +25,10 @@ sudo docker image rm common-lisp-wasm
 sudo make wasm
 ```
 
+And then:
+```
+sudo make clean
+```
 
 
 
