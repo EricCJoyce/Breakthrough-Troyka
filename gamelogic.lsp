@@ -65,14 +65,49 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;  Move generation
 
+;  Pack a list of MOVE structures into an unsigned-byte vector.
+(defun pack-moves (moves)
+  (let ((bytes (make-array (* _move_byte_size (length moves)) :element-type '(unsigned-byte 8))))
+    (loop for mv in moves
+          for i from 0 by _move_byte_size
+          do (setf (aref bytes i) (move-from mv))
+             (setf (aref bytes (1+ i)) (move-to mv))
+    )
+    bytes
+  )
+)
+
+;  Return all legal moves available to the side to move.
+(defun get-moves-client ()
+  (pack-moves
+    (unless (is-terminal *client-state*)
+            (get-moves *client-state*)
+    )
+  )
+)
+
+;  Return all legal moves available to the selected pawn.
+(defun get-moves-index-client (index)
+  (pack-moves
+    (when (and (integerp index)
+               (valid-index-p index)
+               (not (is-terminal *client-state*))
+               (if (= (now-to-move-client) _white_to_move)
+                   (is-white-client index)
+                   (is-black-client index)
+               )
+          )
+          (get-moves-index *client-state* index)
+    )
+  )
+)
+
 ;  Return an unsigned-byte vector containing all legal moves.
 ;  Each move occupies two consecutive elements: FROM and TO.
 ;  Return an empty vector if the game is over.
 (defun get-moves-client ()
-  (let* ((moves (unless (is-terminal *client-state*)
-                        (get-moves *client-state*)))
-         (bytes (make-array (* _move_byte_size (length moves))
-                            :element-type '(unsigned-byte 8)))
+  (let* ((moves (unless (is-terminal *client-state*) (get-moves *client-state*)))
+         (bytes (make-array (* _move_byte_size (length moves)) :element-type '(unsigned-byte 8)))
         )
         (loop for mv in moves
               for i from 0 by _move_byte_size
