@@ -16,3 +16,11 @@ Kill the container.
 ```
 sudo docker image rm common-lisp-wasm
 ```
+
+
+
+
+
+```
+sudo make wasm
+```
