@@ -21,14 +21,7 @@ sudo docker image rm common-lisp-wasm
 
 
 
-```
-sudo make wasm
-```
 
-And then:
-```
-sudo make clean
-```
 
 
 
@@ -58,8 +51,14 @@ The module exports the following functions:
 - `_draw_client();`
 
 
+
 ```
-bash ./compile_gamelogic.sh
+sudo make wasm
+```
+
+And then:
+```
+sudo make clean
 ```
 
 ## Citation
