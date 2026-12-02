@@ -148,3 +148,11 @@
 (defun draw-client ()
   (draw *client-state*)
 )
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;  Feature interpretation (load features.lsp before this file).
+
+;  Interpret the active state from the side-to-move perspective.
+(defun interpret-client ()
+  (interpret *client-state*)
+)
