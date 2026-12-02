@@ -102,22 +102,6 @@
   )
 )
 
-;  Return an unsigned-byte vector containing all legal moves.
-;  Each move occupies two consecutive elements: FROM and TO.
-;  Return an empty vector if the game is over.
-(defun get-moves-client ()
-  (let* ((moves (unless (is-terminal *client-state*) (get-moves *client-state*)))
-         (bytes (make-array (* _move_byte_size (length moves)) :element-type '(unsigned-byte 8)))
-        )
-        (loop for mv in moves
-              for i from 0 by _move_byte_size
-              do (setf (aref bytes i) (move-from mv))
-                 (setf (aref bytes (1+ i)) (move-to mv))
-        )
-        bytes
-  )
-)
-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;  Move making
 
