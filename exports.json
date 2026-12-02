@@ -1,0 +1,21 @@
+[
+	"_main",
+	"_gamestate_buffer_client",
+	"_moves_buffer_client",
+	"_features_buffer_client",
+	"_initialize_client",
+	"_load_state_client",
+	"_save_state_client",
+	"_now_to_move_client",
+	"_is_empty_client",
+	"_is_white_client",
+	"_is_black_client",
+	"_get_moves_client",
+	"_get_moves_index_client",
+	"_interpret_client",
+	"_make_move_client",
+	"_try_move_client",
+	"_is_win_client",
+	"_is_terminal_client",
+	"_draw_client"
+]
