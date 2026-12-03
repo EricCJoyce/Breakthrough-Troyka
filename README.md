@@ -61,6 +61,18 @@ And then:
 sudo make clean
 ```
 
+
+Install Steel-Bank Common Lisp:
+```
+sudo apt install sbcl
+```
+
+Compile the executable `./breakthrough-cli`:
+```
+sbcl --script build-cli-sbcl.lsp
+```
+
+
 ## Citation
 If this code was helpful to you, please cite this repository.
 
